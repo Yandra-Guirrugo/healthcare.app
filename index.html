@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Healthcare Web App</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4AA3A2">
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiM0QUEzQTIiLz4KPHBhdGggZD0iTTk2IDQ4QzEwOC4yODQgNDggMTE4IDU3LjcxNiAxMTggNzBWNzJIMTIyQzEzNC4yODQgNzIgMTQ0IDgxLjcxNiAxNDQgOTRWMjAwQzE0NCAyMTIuMjg0IDEzNC4yODQgMjIyIDEyMiAyMjJINzBDNTcuNzE2IDIyMiA0OCAyMTIuMjg0IDQ4IDIwMFY5NEM0OCA4MS43MTYgNTcuNzE2IDcyIDcwIDcySDc0VjcwQzc0IDU3LjcxNiA4My43MTYgNDggOTYgNDhaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNODggODhIMTA0VjEwNEg4OFY4OFoiIGZpbGw9IiM0QUEzQTIiLz4KPHBhdGggZD0iTTg4IDExMkgxMDRWMTI4SDg4VjExMloiIGZpbGw9IiM0QUEzQTIiLz4KPHBhdGggZD0iTTg4IDEzNkgxMDRWMTUySDg4VjEzNloiIGZpbGw9IiM0QUEzQTIiLz4KPC9zdmc+">
+  <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dOWWgUYxOyzBcY&libraries=places&callback=initMap"></script>
+</head>
+<body>
+  <div class="app-container">
+    <div id="authModal" class="modal">
+      <div class="modal-content">
+        <h2 id="authTitle">Sign In</h2>
+        <div class="demo-credentials">
+          <p><strong>Demo Credentials:</strong></p>
+          <p>Admin: <code>admin</code> | Password: <code>admin123</code></p>
+          <p>User: <code>demo</code> | Password: <code>health123</code></p>
+          <p>Elderly: <code>elderly</code> | Password: <code>care456</code></p>
+          <p>Mother: <code>mother</code> | Password: <code>baby789</code></p>
+        </div>
+        <form id="signInForm">
+          <input type="text" id="signInUser" placeholder="Username" required />
+          <input type="password" id="signInPass" placeholder="Password" required />
+          <button type="submit">Sign In</button>
+        </form>
+        <div class="modal-switch">
+          <span>Don't have an account?</span>
+          <button id="showSignUp">Sign Up</button>
+        </div>
+        <form id="signUpForm" class="hidden">
+          <input type="text" id="signUpUser" placeholder="Username" required />
+          <input type="password" id="signUpPass" placeholder="Password" required />
+          <input type="password" id="signUpConfirm" placeholder="Confirm Password" required />
+          <button type="submit">Sign Up</button>
+        </form>
+        <div class="modal-switch hidden" id="backToSignIn">
+          <button>Back to Sign In</button>
+        </div>
+      </div>
+    </div>
+    <div id="appShell" class="hidden">
+      <header>
+        <h1 id="appTitle">Healthcare Portal</h1>
+        <div class="header-controls">
+          <select id="langSelect" aria-label="Select language">
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+            <option value="tr">Türkçe</option>
+          </select>
+          <button id="darkModeToggle" aria-label="Toggle dark mode">🌙</button>
+          <button id="exportBtn" title="Export Data">📥</button>
+          <button id="logoutBtn">Logout</button>
+        </div>
+      </header>
+      
+      <div class="main-layout">
+        <nav class="sidebar">
+          <button class="nav-btn active" data-section="dashboard">📊 Dashboard</button>
+          <button class="nav-btn" data-section="appointments">📅 Appointments</button>
+          <button class="nav-btn" data-section="medications">💊 Medications</button>
+          <button class="nav-btn" data-section="profile">👤 Health Info</button>
+          <button class="nav-btn" data-section="vitals">📈 Vitals</button>
+          <button class="nav-btn" data-section="chatbot">🤖 AI Assistant</button>
+          <button class="nav-btn" data-section="hospital">🏥 Hospitals</button>
+          <button class="nav-btn admin-only hidden" data-section="admin">⚙️ Admin Panel</button>
+      </nav>
+        
+        <main class="content-area">
+          <!-- Dashboard Section -->
+          <section id="dashboardSection" class="content-section">
+            <div class="dashboard-grid">
+              <div class="dashboard-card">
+                <h3>Daily Health Tip</h3>
+          <p id="healthTip"></p>
+              </div>
+              <div class="dashboard-card">
+                <h3>Today's Medications</h3>
+                <div id="todayMeds"></div>
+              </div>
+              <div class="dashboard-card">
+                <h3>Upcoming Appointments</h3>
+                <div id="upcomingAppts"></div>
+              </div>
+              <div class="dashboard-card">
+                <h3>Quick Actions</h3>
+                <div class="quick-actions">
+                  <button onclick="showSection('appointments')">📅 Book Appointment</button>
+                  <button onclick="showSection('medications')">💊 Add Medication</button>
+                  <button onclick="showSection('vitals')">📈 Log Vitals</button>
+                  <button onclick="showSection('hospital')">🏥 Find Hospital</button>
+                </div>
+              </div>
+            </div>
+        </section>
+
+          <!-- Appointments Section -->
+          <section id="appointmentsSection" class="content-section hidden">
+            <div class="section-header">
+              <h2>Appointment Management</h2>
+              <button id="addApptBtn" class="add-btn">+ Add Appointment</button>
+            </div>
+            <div class="appointment-form hidden" id="appointmentForm">
+              <form id="appointmentFormInner">
+                <label for="apptName">Doctor or Clinic</label>
+            <input type="text" id="apptName" placeholder="Doctor or Clinic" required />
+                <label for="apptDate">Date</label>
+            <input type="date" id="apptDate" required />
+                <label for="apptTime">Time</label>
+            <input type="time" id="apptTime" required />
+                <label for="apptType">Appointment Type</label>
+                <select id="apptType">
+                  <option value="general">General Checkup</option>
+                  <option value="specialist">Specialist</option>
+                  <option value="emergency">Emergency</option>
+                  <option value="followup">Follow-up</option>
+                </select>
+                <label for="apptNotes">Notes (optional)</label>
+                <textarea id="apptNotes" placeholder="Notes (optional)"></textarea>
+                <div class="form-actions">
+                  <button type="submit">Book Appointment</button>
+                  <button type="button" onclick="hideAppointmentForm()">Cancel</button>
+                </div>
+          </form>
+            </div>
+            <div class="appointments-list">
+          <ul id="appointmentsList"></ul>
+            </div>
+        </section>
+
+          <!-- Medications Section -->
+          <section id="medicationsSection" class="content-section hidden">
+            <div class="section-header">
+              <h2>Medication Management</h2>
+              <button id="addMedBtn" class="add-btn">+ Add Medication</button>
+            </div>
+            <div class="medication-form hidden" id="medicationForm">
+              <form id="medFormInner">
+                <label for="medName">Medication Name</label>
+            <input type="text" id="medName" placeholder="Medication Name" required />
+                <label for="medDosage">Dosage</label>
+                <input type="text" id="medDosage" placeholder="Dosage (e.g., 10mg)" required />
+                <label for="medFrequency">Frequency (times per day)</label>
+                <input type="number" id="medFrequency" placeholder="Times per day" min="1" max="10" required />
+                <label for="medTime1">First Dose Time</label>
+                <input type="time" id="medTime1" placeholder="First dose time" required />
+                <label for="medTime2">Second Dose Time (optional)</label>
+                <input type="time" id="medTime2" placeholder="Second dose time" />
+                <label for="medTime3">Third Dose Time (optional)</label>
+                <input type="time" id="medTime3" placeholder="Third dose time" />
+                <label for="medStartDate">Start Date</label>
+                <input type="date" id="medStartDate" required />
+                <label for="medEndDate">End Date (optional)</label>
+                <input type="date" id="medEndDate" placeholder="End date (optional)" />
+                <label for="medNotes">Notes</label>
+                <textarea id="medNotes" placeholder="Notes (side effects, instructions)"></textarea>
+                <div class="form-actions">
+                  <button type="submit">Add Medication</button>
+                  <button type="button" onclick="hideMedicationForm()">Cancel</button>
+                </div>
+          </form>
+            </div>
+            <div class="medications-list">
+          <ul id="medicationsList"></ul>
+            </div>
+        </section>
+
+          <!-- Profile Section -->
+          <section id="profileSection" class="content-section hidden">
+            <div class="profile-layout">
+              <div class="profile-form">
+                <h2 id="profileTitle">Personal Health Information</h2>
+          <form id="profileForm">
+                  <div class="form-row">
+                    <div>
+                      <label for="profileName">Full Name</label>
+            <input type="text" id="profileName" placeholder="Full Name" required />
+                    </div>
+                    <div>
+                      <label for="profileAge">Age</label>
+            <input type="number" id="profileAge" placeholder="Age" required min="0" />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div>
+                      <label for="profileGender">Gender</label>
+            <select id="profileGender" required>
+              <option value="">Gender</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="other">Other</option>
+            </select>
+                    </div>
+                    <div>
+                      <label for="profilePregnancy">Pregnancy Status</label>
+            <select id="profilePregnancy">
+              <option value="">Pregnancy Status</option>
+              <option value="pregnant">Pregnant</option>
+              <option value="not_pregnant">Not Pregnant</option>
+              <option value="n/a">N/A</option>
+            </select>
+                    </div>
+                  </div>
+                  <label for="profileAllergies">Allergies</label>
+                  <input type="text" id="profileAllergies" placeholder="Allergies (comma separated)" />
+                  <label for="profileConditions">Health Conditions</label>
+                  <input type="text" id="profileConditions" placeholder="Health Conditions (comma separated)" />
+                  <label for="profileEmergency">Emergency Contact</label>
+            <input type="text" id="profileEmergency" placeholder="Emergency Contact" required />
+                  <button type="submit">Save Profile</button>
+          </form>
+              </div>
+              <div class="profile-display">
+                <h3>Current Profile</h3>
+          <div id="profileDisplay"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Vitals Section -->
+          <section id="vitalsSection" class="content-section hidden">
+            <div class="section-header">
+              <h2>Vital Signs Tracking</h2>
+              <button id="addVitalsBtn" class="add-btn">+ Log Vitals</button>
+            </div>
+            <div class="vitals-form hidden" id="vitalsForm">
+              <form id="vitalsFormInner">
+                <div class="form-row">
+                  <div>
+                    <label for="vitalsBP1">Systolic BP</label>
+                    <input type="number" id="vitalsBP1" placeholder="Systolic BP" min="50" max="300" />
+                  </div>
+                  <div>
+                    <label for="vitalsBP2">Diastolic BP</label>
+                    <input type="number" id="vitalsBP2" placeholder="Diastolic BP" min="30" max="200" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div>
+                    <label for="vitalsHR">Heart Rate (bpm)</label>
+                    <input type="number" id="vitalsHR" placeholder="Heart Rate (bpm)" min="30" max="200" />
+                  </div>
+                  <div>
+                    <label for="vitalsTemp">Temperature (°F)</label>
+                    <input type="number" id="vitalsTemp" placeholder="Temperature (°F)" min="90" max="110" step="0.1" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div>
+                    <label for="vitalsWeight">Weight (lbs)</label>
+                    <input type="number" id="vitalsWeight" placeholder="Weight (lbs)" min="50" max="500" step="0.1" />
+                  </div>
+                  <div>
+                    <label for="vitalsOxygen">Oxygen Saturation (%)</label>
+                    <input type="number" id="vitalsOxygen" placeholder="Oxygen Saturation (%)" min="70" max="100" />
+                  </div>
+                </div>
+                <label for="vitalsNotes">Notes</label>
+                <textarea id="vitalsNotes" placeholder="Notes (symptoms, how you feel)"></textarea>
+                <div class="form-actions">
+                  <button type="submit">Log Vitals</button>
+                  <button type="button" onclick="hideVitalsForm()">Cancel</button>
+                </div>
+              </form>
+            </div>
+            <div class="vitals-chart">
+              <canvas id="vitalsChart" width="400" height="200"></canvas>
+            </div>
+            <div class="vitals-list">
+              <ul id="vitalsList"></ul>
+            </div>
+        </section>
+
+        <!-- Chatbot Section -->
+          <section id="chatbotSection" class="content-section hidden">
+            <h2>AI Health Assistant</h2>
+            <div class="chatbot-container">
+              <div id="chatWindow" class="chat-window"></div>
+              <form id="chatForm" class="chat-form">
+                <input type="text" id="chatInput" placeholder="Ask a health question..." autocomplete="off" required />
+            <button type="submit">Send</button>
+          </form>
+            </div>
+          </section>
+
+          <!-- Hospital Section -->
+          <section id="hospitalSection" class="content-section hidden">
+            <h2>Find Nearest Hospitals</h2>
+            <div class="hospital-controls">
+              <button id="findHospitalBtn">📍 Find Nearby Hospitals</button>
+              <label for="hospitalFilter">Filter by Type</label>
+              <select id="hospitalFilter">
+                <option value="all">All Hospitals</option>
+                <option value="emergency">Emergency Only</option>
+                <option value="pediatric">Pediatric</option>
+                <option value="cardiology">Cardiology</option>
+              </select>
+            </div>
+            <div id="map" class="hospital-map"></div>
+            <div id="hospitalResults" class="hospital-results"></div>
+        </section>
+
+          <!-- Admin Section -->
+          <section id="adminSection" class="content-section hidden">
+            <div class="section-header">
+              <h2>Admin Panel</h2>
+              <button id="createUserBtn" class="add-btn">+ Create User</button>
+            </div>
+            
+            <div class="admin-stats">
+              <div class="stat-card">
+                <h3>Total Users</h3>
+                <span id="totalUsers">0</span>
+              </div>
+              <div class="stat-card">
+                <h3>Active Users</h3>
+                <span id="activeUsers">0</span>
+              </div>
+              <div class="stat-card">
+                <h3>Total Appointments</h3>
+                <span id="totalAppointments">0</span>
+              </div>
+              <div class="stat-card">
+                <h3>Total Medications</h3>
+                <span id="totalMedications">0</span>
+              </div>
+            </div>
+
+            <div class="user-management">
+              <h3>User Management</h3>
+              <div class="user-form hidden" id="userForm">
+                <form id="userFormInner">
+                  <div class="form-row">
+                    <div>
+                      <label for="userName">Username</label>
+                      <input type="text" id="userName" required />
+                    </div>
+                    <div>
+                      <label for="userPassword">Password</label>
+                      <input type="password" id="userPassword" required />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div>
+                      <label for="userRole">Role</label>
+                      <select id="userRole" required>
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                        <option value="elderly">Elderly</option>
+                        <option value="mother">Mother</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="userFullName">Full Name</label>
+                      <input type="text" id="userFullName" />
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit">Save User</button>
+                    <button type="button" onclick="hideUserForm()">Cancel</button>
+                  </div>
+                </form>
+              </div>
+              <div class="users-table">
+                <table id="usersTable">
+                  <thead>
+                    <tr>
+                      <th>Username</th>
+                      <th>Full Name</th>
+                      <th>Role</th>
+                      <th>Created</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTableBody">
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="data-export">
+              <h3>Data Export</h3>
+              <div class="export-buttons">
+                <button onclick="exportAllData('json')" class="export-btn">Export All Data (JSON)</button>
+                <button onclick="exportAllData('txt')" class="export-btn">Export All Data (TXT)</button>
+                <button onclick="exportAllData('pdf')" class="export-btn">Export All Data (PDF)</button>
+              </div>
+            </div>
+        </section>
+      </main>
+      </div>
+      
+      <footer>
+        <small>&copy; 2025 Healthcare Web App | <span id="userInfo"></span></small>
+      </footer>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
